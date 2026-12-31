@@ -92,9 +92,19 @@
       "url": "https://runners.vitko.inc/schemas/vitko.runners.ceiling/v1"
     },
     {
+      "id": "vitko.runners.diagnose/v1",
+      "title": "Why jobs are waiting",
+      "url": "https://runners.vitko.inc/schemas/vitko.runners.diagnose/v1"
+    },
+    {
       "id": "vitko.runners.estimate/v1",
       "title": "Vitko Runners estimate",
       "url": "https://runners.vitko.inc/schemas/vitko.runners.estimate/v1"
+    },
+    {
+      "id": "vitko.runners.feedback/v1",
+      "title": "Feedback received",
+      "url": "https://runners.vitko.inc/schemas/vitko.runners.feedback/v1"
     },
     {
       "id": "vitko.runners.job-failure/v1",
