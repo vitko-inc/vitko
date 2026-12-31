@@ -136,6 +136,18 @@ func (f *fakeAPI) serve(w http.ResponseWriter, r *http.Request) {
 		f.fail(w, 404, "not_found", "Not found, or not visible to you.")
 	case r.URL.Path == "/v1/orgs/42/usage":
 		f.reply(w, 200, map[string]any{"schema": "vitko.runners.usage/v1", "month": "2026-10", "data": map[string]any{"jobs": 3, "billed_seconds": 90, "gross_micros": 3000, "paid_micros": 0, "github_list_micros": 9000}})
+	case r.URL.Path == "/v1/orgs/42/diagnose":
+		f.reply(w, 200, map[string]any{"schema": "vitko.runners.diagnose/v1", "observed_at": apiNow, "org": map[string]any{"id": 42}, "plan": map[string]any{"tier": "free"},
+			"concurrency": map[string]any{"current": 2, "free_tier": 2, "paid": 8}, "jobs": map[string]any{"running": 2, "waiting": 3}, "cap": map[string]any{"at_cap": true, "fault_reasons": []string{}},
+			"cause": "plan_cap", "spend": map[string]any{"limit_set": false, "limit_micros": nil, "used_micros": 0, "used_fraction": nil, "free_minutes_left": 1500},
+			"fix": []any{map[string]any{"code": "add_credit", "url": "https://app.example/billing"}}, "unavailable": []string{}})
+	case r.URL.Path == "/v1/orgs/42/feedback" && r.Method == "POST":
+		if f.lastBody["problem"] == "limited" {
+			w.Header().Set("Retry-After", "60")
+			f.fail(w, 429, "rate_limited", "Too many reports.")
+			return
+		}
+		f.reply(w, 202, map[string]any{"id": "0b6f0d6e-1111-4222-8333-444455556666"})
 	case r.URL.Path == "/v1/orgs/42/limits" && r.Method == "GET":
 		f.reply(w, 200, map[string]any{"schema": "vitko.runners.limits/v1", "data": map[string]any{"revision": 3, "spend_limit_micros": 100000000, "spend_ceiling_micros": 300000000, "new_jobs": "start",
 			"can_raise_to": map[string]any{"spend_limit_micros": 300000000, "concurrency_cap": 8}}})

@@ -78,6 +78,8 @@ var errorCodes = map[string]struct {
 	"access_denied":          {ExitForbidden, "The sign-in was denied in the browser."},
 	"expired_token":          {ExitSignedOut, "The sign-in code expired before it was approved."},
 	"unavailable":            {ExitUnavailable, "The Vitko API is unavailable. Safe to retry."},
+	"rate_limited":           {ExitUnavailable, "Too many requests from this caller or organization. Safe to retry later."},
+	"invalid_feedback":       {ExitUsage, "The feedback report was refused: check the category and the lengths."},
 }
 
 // ErrorCodeList returns the catalog sorted by code, for help --json.

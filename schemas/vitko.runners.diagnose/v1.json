@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runners.vitko.inc/schemas/vitko.runners.diagnose/v1",
+  "title": "Why jobs are waiting",
+  "description": "The organization's current state and the cause of any waiting, as fixed codes. Read-only.",
+  "type": "object",
+  "required": [
+    "schema",
+    "cause",
+    "fix"
+  ],
+  "properties": {
+    "schema": {
+      "const": "vitko.runners.diagnose/v1"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "org": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "properties": {
+        "tier": {
+          "type": "string",
+          "description": "Open enum: free, paid, unknown."
+        }
+      }
+    },
+    "concurrency": {
+      "type": "object",
+      "description": "Jobs at once: the current cap, and the free-plan and with-credit caps (null when unknown).",
+      "properties": {
+        "current": {
+          "type": "integer"
+        },
+        "free_tier": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "paid": {
+          "type": "integer"
+        }
+      }
+    },
+    "jobs": {
+      "type": "object",
+      "properties": {
+        "running": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "waiting": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "cap": {
+      "type": "object",
+      "properties": {
+        "at_cap": {
+          "type": "boolean"
+        },
+        "fault_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "cause": {
+      "type": "string",
+      "description": "Open enum: none, paused, service, spend_limit, billing, plan_cap, other. service is a fault on Vitko's side: it never suggests a plan change."
+    },
+    "spend": {
+      "type": "object",
+      "properties": {
+        "limit_set": {
+          "type": "boolean"
+        },
+        "limit_micros": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "used_micros": {
+          "type": "integer"
+        },
+        "used_fraction": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "free_minutes_left": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "fix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "url"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "unavailable": {
+      "type": "array",
+      "description": "Parts of the state that couldn't be read.",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

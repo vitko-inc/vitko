@@ -141,6 +141,11 @@
       "meaning": "An unexpected failure."
     },
     {
+      "code": "invalid_feedback",
+      "exit_code": 2,
+      "meaning": "The feedback report was refused: check the category and the lengths."
+    },
+    {
       "code": "invalid_input",
       "exit_code": 2,
       "meaning": "An input file or value couldn't be read."
@@ -164,6 +169,11 @@
       "code": "plugin_not_installed",
       "exit_code": 5,
       "meaning": "The helper program for this command isn't installed here."
+    },
+    {
+      "code": "rate_limited",
+      "exit_code": 8,
+      "meaning": "Too many requests from this caller or organization. Safe to retry later."
     },
     {
       "code": "revision_conflict",
@@ -335,6 +345,42 @@
       "plugin": false
     },
     {
+      "path": "diagnose",
+      "summary": "Say why jobs are waiting, and what to do about it.",
+      "description": "Reads the organization's current state (plan, jobs at once, spend, jobs running and waiting) and names the cause. Read-only. The cause is one of none, paused, service (a fault on Vitko's side: don't change your plan), spend_limit, billing, plan_cap or other.",
+      "args": [],
+      "flags": [
+        {
+          "name": "org",
+          "type": "string",
+          "env": "VITKO_ORG",
+          "summary": "The GitHub organization (login or numeric id). Default: the `org` setting, else your only organization."
+        }
+      ],
+      "mutates": false,
+      "idempotent": true,
+      "dry_run": false,
+      "network": true,
+      "scopes": [],
+      "output_schema": "vitko.runners.diagnose/v1",
+      "errors": [
+        "usage",
+        "internal",
+        "signed_out",
+        "token_expired",
+        "token_invalid",
+        "forbidden",
+        "scope_missing",
+        "not_found",
+        "unavailable"
+      ],
+      "examples": [
+        "vitko diagnose",
+        "vitko diagnose --org acme --output json"
+      ],
+      "plugin": false
+    },
+    {
       "path": "doctor",
       "summary": "Check that vitko and the tools it uses are ready.",
       "description": "Runs local checks and reports each as ok, warn or fail, with a hint for anything that isn't ok.",
@@ -351,6 +397,89 @@
         "internal"
       ],
       "examples": [],
+      "plugin": false
+    },
+    {
+      "path": "feedback",
+      "summary": "Send a short report about a problem you hit.",
+      "description": "Sends one structured report to Vitko about something that got in your way. Give an --intent or a --problem. Don't include secrets: they are removed on the server, but leave them out. The report is not echoed back. There is a small limit per caller and per organization; when it is reached the command exits 8 and you can try later. Inside a GitHub Actions job --run-id defaults to GITHUB_RUN_ID.",
+      "args": [],
+      "flags": [
+        {
+          "name": "org",
+          "type": "string",
+          "env": "VITKO_ORG",
+          "summary": "The GitHub organization (login or numeric id). Default: the `org` setting, else your only organization."
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "enum": [
+            "cap",
+            "spend",
+            "error",
+            "slow",
+            "docs",
+            "other"
+          ],
+          "summary": "What it is about: cap (jobs at once), spend, error, slow, docs or other."
+        },
+        {
+          "name": "intent",
+          "type": "string",
+          "summary": "What you were trying to do. Up to 1000 characters."
+        },
+        {
+          "name": "problem",
+          "type": "string",
+          "summary": "What went wrong. Up to 1000 characters."
+        },
+        {
+          "name": "expected",
+          "type": "string",
+          "summary": "What you expected to happen. Up to 1000 characters."
+        },
+        {
+          "name": "workaround",
+          "type": "string",
+          "summary": "What you did instead, if anything. Up to 1000 characters."
+        },
+        {
+          "name": "blocked",
+          "type": "boolean",
+          "summary": "Say that this stopped you from getting your work done."
+        },
+        {
+          "name": "run-id",
+          "type": "string",
+          "summary": "The GitHub Actions run it is about (digits). Default in Actions: GITHUB_RUN_ID."
+        }
+      ],
+      "mutates": true,
+      "idempotent": false,
+      "dry_run": false,
+      "network": true,
+      "scopes": [],
+      "output_schema": "vitko.runners.feedback/v1",
+      "errors": [
+        "usage",
+        "internal",
+        "signed_out",
+        "token_expired",
+        "token_invalid",
+        "forbidden",
+        "scope_missing",
+        "not_found",
+        "unavailable",
+        "usage",
+        "input_required",
+        "rate_limited",
+        "invalid_feedback"
+      ],
+      "examples": [
+        "vitko feedback --category cap --intent \"run 8 test shards at once\" --problem \"only 2 jobs ran at a time\" --expected \"8 jobs at once\" --blocked",
+        "vitko feedback --category docs --problem \"the limits page doesn't say how to raise the cap\" --output json"
+      ],
       "plugin": false
     },
     {

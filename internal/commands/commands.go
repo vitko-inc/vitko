@@ -149,7 +149,8 @@ func List(env Env) []*cli.Command {
 		estimateCmd(env),
 		switchCmd(env),
 	}
-	return append(cmds, APICommands(env)...)
+	cmds = append(cmds, APICommands(env)...)
+	return append(cmds, AgentCommands(env)...)
 }
 
 func versionDoc() map[string]any {

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runners.vitko.inc/schemas/vitko.runners.feedback/v1",
+  "title": "Feedback received",
+  "description": "The result of `vitko feedback`: the report was accepted. Nothing of it is echoed back.",
+  "type": "object",
+  "required": [
+    "schema",
+    "received"
+  ],
+  "properties": {
+    "schema": {
+      "const": "vitko.runners.feedback/v1"
+    },
+    "received": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string",
+      "description": "The report's id."
+    }
+  }
+}

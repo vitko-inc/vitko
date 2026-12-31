@@ -52,6 +52,8 @@ gh attestation verify vitko_linux_amd64.tar.gz --repo vitko-inc/vitko
 | `vitko runners usage [--month YYYY-MM]` | A month's minutes and cost, next to GitHub's list price for the same jobs. |
 | `vitko runners limits show/set` | The spend limit and jobs at once. `set` states the target value; `--dry-run` checks it without changing anything. |
 | `vitko runners limits ceiling show/set` | Ceilings set by an organization admin: API tokens and CI jobs can set limits at or below them, and with no ceiling they can only lower limits. |
+| `vitko diagnose` | Why jobs are waiting and what to do: your plan, jobs at once, spend, jobs running and waiting, the cause (`none`, `paused`, `service`, `spend_limit`, `billing`, `plan_cap`, `other`) and a fix link when there is one. Read-only. `--json` prints the document. |
+| `vitko feedback --category <cap\|spend\|error\|slow\|docs\|other>` | Sends a short report about a problem you hit: `--intent`, `--problem`, `--expected`, `--workaround` (up to 1000 characters each; give an intent or a problem), `--blocked` if it stopped your work, and `--run-id` (digits; in GitHub Actions it defaults to `GITHUB_RUN_ID`). Leave secrets out: they are removed on the server, and the report is never echoed back. Limited per caller and per organization; at the limit it exits 8. |
 | `vitko help [--json]` | Every command, flag, output schema, error code and exit code. |
 | `vitko schema list`, `vitko schema show <id>` | The JSON Schemas of the output. |
 | `vitko config list/get/set` | Settings (`output`, `org`), stored in `~/.config/vitko/config.json`. |

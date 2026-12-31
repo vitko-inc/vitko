@@ -7,7 +7,9 @@ Commands:
   config get                   Show one setting.
   config list                  List your settings.
   config set                   Change one setting.
+  diagnose                     Say why jobs are waiting, and what to do about it.
   doctor                       Check that vitko and the tools it uses are ready.
+  feedback                     Send a short report about a problem you hit.
   help                         Show help for vitko or a command.
   login                        Sign in to Vitko.
   logout                       Sign out: end the stored sign-in and delete it.
